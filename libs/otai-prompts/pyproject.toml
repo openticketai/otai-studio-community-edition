@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "otai-prompts"
+version = "1.4.0"
+description = "Versioned queue and priority classification prompts"
+license = "Apache-2.0"
+requires-python = ">=3.14"
+dependencies = ["jinja2>=3.1.6", "pydantic>=2.12.5", "pyyaml>=6.0.2"]
+
+[dependency-groups]
+dev = ["mypy>=1.18.2", "pytest>=8", "ruff>=0.16.0", "types-PyYAML>=6.0.12.20250915"]
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+otai_prompts = [
+    "py.typed",
+    "prompts/runtime/classify/_base.md",
+    "prompts/runtime/classify/_output_format.md",
+    "prompts/runtime/classify/queue.md",
+    "prompts/runtime/classify/priority.md",
+    "prompts/runtime/classify/label_line.md",
+    "prompts/runtime/classify/request.md",
+    "prompts/shared/untrusted_content.md",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"

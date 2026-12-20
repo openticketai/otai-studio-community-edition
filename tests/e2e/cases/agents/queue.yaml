@@ -1,0 +1,14 @@
+# @CE-Q01
+cases:
+  - name: Apply an allowed queue suggestion
+    steps:
+      - gotoUrl: ${{QUEUE_ALLOWED_URL}}
+      - aiAssert: The ticket "Printer offline" is in Inbox and the suggested queue is Workplace.
+      - aiAct: Accept the Workplace queue suggestion for this ticket.
+      - aiWaitFor: The current queue of "Printer offline" is Workplace.
+      - aiAssert: The ticket is in Workplace and no queue suggestion is pending.
+
+  - name: Prevent a move without destination permission
+    steps:
+      - gotoUrl: ${{QUEUE_RESTRICTED_URL}}
+      - aiAssert: The ticket "Printer offline" is in Inbox and no enabled action can apply the suggested move to Workplace.

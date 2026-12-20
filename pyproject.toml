@@ -1,0 +1,38 @@
+[project]
+name = "otai-studio-community-edition"
+version = "0.1.0"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+
+[tool.uv.workspace]
+members = ["apps/*", "libs/*"]
+
+[tool.uv.sources]
+otai-classification = { workspace = true }
+otai-llm-catalog = { workspace = true }
+otai-prompts = { workspace = true }
+otai-ts-connector = { workspace = true }
+
+[dependency-groups]
+dev = ["mypy>=1.18.2", "pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.16", "types-PyYAML>=6.0.12"]
+
+[tool.pytest.ini_options]
+testpaths = ["apps", "libs", "tests/integration"]
+addopts = "--import-mode=importlib"
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+
+[tool.mypy]
+python_version = "3.14"
+files = ["apps/*/src", "libs/*/src"]
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["studio_backend_ce.*", "otai_runtime.*", "otai_classification.*"]
+disallow_untyped_defs = true

@@ -1,0 +1,11 @@
+# @CE-P01
+cases:
+  - name: Suggest the higher of two equally likely priorities
+    steps:
+      - gotoUrl: ${{PRIORITY_TIE_URL}}
+      - aiAssert: The ticket "Dispatch interrupted" has current priority Normal and suggested priority Critical.
+
+  - name: Leave the priority unchanged when classification fails
+    steps:
+      - gotoUrl: ${{PRIORITY_FAILED_URL}}
+      - aiAssert: The ticket "Dispatch interrupted" has current priority Normal and no priority suggestion to accept.

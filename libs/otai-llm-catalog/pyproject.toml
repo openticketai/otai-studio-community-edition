@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=80", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "otai-llm-catalog"
+version = "0.1.0"
+description = "Versioned model catalog for queue and priority classification"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.14"
+dependencies = ["pydantic>=2.12.5,<3", "PyYAML>=6.0.2,<7"]
+
+[dependency-groups]
+dev = ["mypy>=1.18.2", "pytest>=8", "ruff>=0.14", "types-PyYAML>=6.0.12"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+otai_llm_catalog = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.14"
+plugins = ["pydantic.mypy"]
+strict = true
+mypy_path = "src"

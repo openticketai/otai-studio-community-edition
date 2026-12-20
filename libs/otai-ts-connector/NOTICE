@@ -1,0 +1,10 @@
+otai-ts-connector
+Copyright 2026 Open Ticket AI
+
+This product includes software developed by Open Ticket AI.
+
+The Generic Interface HTTP client under
+`src/otai_ts_connector/adapters/outbound/gi/` is a vendored client for the
+OTOBO / Znuny Generic Interface REST transport. It is not the public PyPI
+`otobo` or `znuny` packages. Ticket-system vendors remain the authors of
+their respective products and APIs.

@@ -1,0 +1,57 @@
+releases:
+  - version: 1
+    released_at: "2026-01-01T00:00:00Z"
+    providers:
+      - id: local
+        label: Local fixture
+        is_cloud_provider: false
+        models:
+          - id: standard
+            tag: synthetic:standard
+            name: Synthetic standard
+            type: text
+            params_b: 2
+            active_params_b: 2
+            vram_gb: 3
+            thinking_levels: [none, low]
+          - id: small
+            tag: synthetic:small
+            name: Synthetic small
+            type: text
+            params_b: 0.5
+            active_params_b: 0.5
+            vram_gb: 1
+            thinking_levels: [none]
+      - id: hosted
+        label: Hosted fixture
+        is_cloud_provider: true
+        models:
+          - id: standard
+            tag: synthetic/remote
+            name: Synthetic remote
+            type: text
+            params_b: 2
+            active_params_b: 2
+            vram_gb: 0
+            thinking_levels: [none, low]
+    size_tiers:
+      8gb: {min_gb_ram: 8, note: Synthetic tier}
+    speed_bands:
+      slow: {min_tps: 10}
+    cells:
+      - size: 8gb
+        speed: slow
+        profiles:
+          - id: quality
+            label: Quality
+            providers:
+              local: {model: standard, thinking: low}
+              hosted: {model: standard, thinking: low}
+          - id: fast
+            label: Fast
+            providers:
+              local: {model: small, thinking: none}
+              hosted: {model: standard, thinking: none}
+    agent_profiles:
+      queue_classification: quality
+      priority_classification: fast

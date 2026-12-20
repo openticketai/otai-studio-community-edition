@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "studio-backend-ce"
+version = "0.1.0"
+license = "Apache-2.0"
+requires-python = ">=3.14"
+dependencies = [
+    "otai-classification", "otai-llm-catalog", "otai-prompts", "otai-ts-connector", "pydantic>=2.12,<3",
+]
