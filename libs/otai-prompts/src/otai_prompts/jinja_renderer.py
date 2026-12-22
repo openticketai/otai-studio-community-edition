@@ -33,30 +33,37 @@ class JinjaRenderer:
 
     def validate_and_hash(self, prompt: PromptFile, fields: set[str]) -> str:
         """Check variables across all includes and parents before accepting a prompt."""
-        pending = [prompt.path]
+        pending = {prompt.path}
         seen: set[str] = set()
         names: set[str] = set()
         while pending:
             path = pending.pop()
-            if path in seen:
-                continue
             seen.add(path)
-            try:
-                parsed = self._env.parse(f"{self._files[path].body}\n", name=path)
-                names.update(find_undeclared_variables(parsed))
-                for name in find_referenced_templates(parsed):
-                    if name is None:
-                        raise PromptError(f"{path}: dynamic include or extends is not allowed")
-                    if name not in self._files:
-                        raise PromptError(f"{path}: missing template {name}")
-                    pending.append(name)
-            except TemplateError as exc:
-                raise PromptError(f"{path}: {exc}") from exc
+            variables, references = self._inspect(path)
+            names |= variables
+            pending |= references - seen
         if names != fields:
             raise PromptError(
                 f"{prompt.path}: template variables {sorted(names)} != model fields {sorted(fields)}"
             )
         return closure_sha256([self._files[path] for path in seen])
+
+    def _inspect(self, path: str) -> tuple[set[str], set[str]]:
+        """Return the variables and the templates that one file uses directly."""
+        try:
+            parsed = self._env.parse(f"{self._files[path].body}\n", name=path)
+            variables = find_undeclared_variables(parsed)
+        except TemplateError as exc:
+            raise PromptError(f"{path}: {exc}") from exc
+        references = {self._require_known(path, name) for name in find_referenced_templates(parsed)}
+        return variables, references
+
+    def _require_known(self, path: str, reference: str | None) -> str:
+        if reference is None:
+            raise PromptError(f"{path}: dynamic include or extends is not allowed")
+        if reference not in self._files:
+            raise PromptError(f"{path}: missing template {reference}")
+        return reference
 
 
 def closure_sha256(files: list[PromptFile]) -> str:
