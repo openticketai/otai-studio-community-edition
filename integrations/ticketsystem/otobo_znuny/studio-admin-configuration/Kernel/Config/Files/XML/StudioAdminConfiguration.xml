@@ -73,6 +73,24 @@
                 </Item>
             </Value>
         </Setting>
+        <Setting Name="Queue::EventModulePost###OTAIDescription" Required="0" Valid="1">
+            <Description Translatable="1">Stores the AI classification description after a queue is created or updated.</Description>
+            <Navigation>Core::Event::Queue</Navigation>
+            <Value>
+                <Hash>
+                    <Item Key="Module">Kernel::System::Queue::Event::OTAIDescription</Item>
+                    <Item Key="Event">(QueueCreate|QueueUpdate)</Item>
+                    <Item Key="Transaction">0</Item>
+                </Hash>
+            </Value>
+        </Setting>
+        <Setting Name="PreApplicationModule###OTAIDescriptionSave" Required="0" Valid="1">
+            <Description Translatable="1">Stores the AI classification description when a priority is updated.</Description>
+            <Navigation>Frontend::Agent::PreApplicationModule</Navigation>
+            <Value>
+                <Item ValueType="String" ValueRegex="">Kernel::System::OTAIDescriptionSave</Item>
+            </Value>
+        </Setting>
         <Setting Name="Frontend::Output::FilterElementPost###OTAIDescriptionField" Required="0" Valid="1">
             <Description Translatable="1">Adds the AI classification description on Admin Queue and Admin Priority.</Description>
             <Navigation>Frontend::Base::OutputFilter</Navigation>

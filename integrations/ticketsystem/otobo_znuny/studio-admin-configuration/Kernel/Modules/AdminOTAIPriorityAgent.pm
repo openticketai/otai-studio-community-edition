@@ -48,7 +48,7 @@ sub _RunAgent {
                         target            => $Param{Target},
                         active            => $Draft->{active} ? \1 : \0,
                         floor             => $Draft->{floor} // 0.75,
-                        triggers          => [ 'ticket_created', 'notes', 'subject' ],
+                        triggers          => $Draft->{triggers} || [],
                         extra_information => $Draft->{extra_information} // '',
                         provider          => $Draft->{provider} // '',
                         model_id          => $Draft->{model_id} // '',
@@ -94,6 +94,7 @@ sub _RunAgent {
             draft   => {
                 active            => $Settings->{active} ? \1 : \0,
                 floor             => $Settings->{floor} // 0.75,
+                triggers          => $Settings->{triggers} || [],
                 extra_information => $Settings->{extra_information} // '',
                 provider          => $Settings->{provider} // '',
                 model_id          => $Settings->{model_id} // '',

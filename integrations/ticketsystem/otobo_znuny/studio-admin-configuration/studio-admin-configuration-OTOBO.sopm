@@ -38,7 +38,9 @@
         <File Permission="644" Location="Kernel/Modules/AdminOTAIQueueAgent.pm" />
         <File Permission="644" Location="Kernel/Output/HTML/FilterElementPost/OTAIDescriptionField.pm" />
         <File Permission="644" Location="Kernel/System/OTAIDescription.pm" />
+        <File Permission="644" Location="Kernel/System/OTAIDescriptionSave.pm" />
         <File Permission="644" Location="Kernel/System/OTAIStudioCE/Client.pm" />
+        <File Permission="644" Location="Kernel/System/Queue/Event/OTAIDescription.pm" />
         <File Permission="644" Location="var/httpd/htdocs/js/Core.Agent.OTAIAdmin.js" />
         <File Permission="644" Location="var/httpd/htdocs/js/otai-lit-ticketsystem.js" />
         <File Permission="644" Location="var/httpd/htdocs/skins/Agent/default/css/otai-ce-tokens.css" />

@@ -9,6 +9,7 @@ use warnings;
 our @ObjectDependencies = (
     'Kernel::Output::HTML::Layout',
     'Kernel::System::OTAIDescription',
+    'Kernel::System::Priority',
     'Kernel::System::Web::Request',
 );
 
@@ -28,26 +29,31 @@ sub Run {
 
     my $Request    = $Kernel::OM->Get('Kernel::System::Web::Request');
     my $ObjectType = $Template eq 'AdminQueue' ? 'queue' : 'priority';
-    my $ObjectID   = $Request->GetParam( Param => $Template eq 'AdminQueue' ? 'QueueID' : 'PriorityID' ) || '';
     my $Subaction  = $Request->GetParam( Param => 'Subaction' ) || '';
-    if ( $Subaction eq 'Add' && $ObjectID !~ /\A[0-9]+\z/ ) {
+
+    if ( $ObjectType eq 'priority' && $Subaction eq 'AddAction' ) {
         my $Name = $Request->GetParam( Param => 'Name' ) || '';
-        if ( $Name ne '' && $ObjectType eq 'queue' ) {
-            $ObjectID = $Kernel::OM->Get('Kernel::System::Queue')->QueueLookup( Queue => $Name ) || '';
-        }
-        elsif ( $Name ne '' ) {
-            $ObjectID = $Kernel::OM->Get('Kernel::System::Priority')->PriorityLookup( Priority => $Name ) || '';
-        }
-    }
-    if ( ( $Subaction eq 'Change' || $Subaction eq 'Add' ) && $ObjectID =~ /\A[0-9]+\z/ ) {
         my $Description = $Request->GetParam( Param => 'OTAIDescription' );
-        $Kernel::OM->Get('Kernel::System::OTAIDescription')->Set(
-            ObjectType  => $ObjectType,
-            ObjectID    => $ObjectID,
-            Description => defined $Description ? $Description : '',
-        );
+        if ( $Name ne '' && defined $Description && ${ $Param{Data} } !~ m{name="Name"} ) {
+            my $PriorityID = $Kernel::OM->Get('Kernel::System::Priority')->PriorityLookup(
+                Priority => $Name,
+            ) || '';
+            if ( $PriorityID =~ /\A[0-9]+\z/ ) {
+                $Kernel::OM->Get('Kernel::System::OTAIDescription')->Set(
+                    ObjectType  => 'priority',
+                    ObjectID    => $PriorityID,
+                    Description => $Description,
+                );
+            }
+        }
     }
-    my $Value = '';
+
+    return 1 if $Subaction ne 'Add' && $Subaction ne 'Change'
+        && $Subaction ne 'AddAction' && $Subaction ne 'ChangeAction';
+    return 1 if ${ $Param{Data} } !~ m{name="Name"};
+
+    my $ObjectID = $Request->GetParam( Param => $Template eq 'AdminQueue' ? 'QueueID' : 'PriorityID' ) || '';
+    my $Value    = '';
     if ( $ObjectID =~ /\A[0-9]+\z/ ) {
         $Value = $Kernel::OM->Get('Kernel::System::OTAIDescription')->Get(
             ObjectType => $ObjectType,

@@ -52,8 +52,10 @@ function scanPush(input) {
     if (/^0+$/.test(tip)) continue;
     if (!target.startsWith('refs/heads/')) throw new Error('Only branch pushes are supported');
     check(target);
-    const range = /^0+$/.test(base) ? tip : `${base}..${tip}`;
-    for (const commit of git('rev-list', range).split('\n').filter(Boolean)) {
+    const revList = /^0+$/.test(base)
+      ? ['rev-list', tip, '--not', '--remotes']
+      : ['rev-list', `${base}..${tip}`];
+    for (const commit of git(...revList).split('\n').filter(Boolean)) {
       check(git('show', '-s', '--format=%an %ae %cn %ce %B', commit));
       scanTree(commit);
     }

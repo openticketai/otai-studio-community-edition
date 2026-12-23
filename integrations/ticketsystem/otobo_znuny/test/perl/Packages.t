@@ -37,6 +37,14 @@ my $Store = slurp("$Root/studio-admin-configuration/Kernel/System/OTAIDescriptio
 like( $Store, qr/otai_description/, 'description store uses otai_description' );
 like( $Store, qr/OverlayComment/, 'description store overlays catalog comments' );
 
+my $QueueEvent = slurp("$Root/studio-admin-configuration/Kernel/System/Queue/Event/OTAIDescription.pm");
+like( $QueueEvent, qr/QueueCreate/, 'queue create stores the AI description' );
+like( $QueueEvent, qr/QueueUpdate/, 'queue update stores the AI description' );
+
+my $PrioritySave = slurp("$Root/studio-admin-configuration/Kernel/System/OTAIDescriptionSave.pm");
+like( $PrioritySave, qr/AdminPriority/, 'priority change stores the AI description' );
+like( $PrioritySave, qr/ChangeAction/, 'priority save runs on ChangeAction' );
+
 my $Client = slurp("$Root/studio-admin-configuration/Kernel/System/OTAIStudioCE/Client.pm");
 like( $Client, qr/Studio backend URL is not set/, 'client fails loud without a Studio URL' );
 like( $Client, qr/Studio API token is not set/, 'client fails loud without a Studio token' );
