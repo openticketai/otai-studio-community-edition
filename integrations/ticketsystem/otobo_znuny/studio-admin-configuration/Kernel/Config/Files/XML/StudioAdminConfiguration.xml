@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<otrs_config version="2.0" init="Application">
+    <otobo_config version="2.0" init="Application">
+        <Setting Name="OTAIStudioCE::BackendURL" Required="0" Valid="1">
+            <Description Translatable="1">Studio backend URL used by the AI admin screens.</Description>
+            <Navigation>Core::Ticket</Navigation>
+            <Value>
+                <Item ValueType="String" ValueRegex="">http://127.0.0.1:8091</Item>
+            </Value>
+        </Setting>
+        <Setting Name="OTAIStudioCE::APIToken" Required="0" Valid="1">
+            <Description Translatable="1">Studio API token used by the AI admin screens. Leave empty until the backend is configured.</Description>
+            <Navigation>Core::Ticket</Navigation>
+            <Value>
+                <Item ValueType="String" ValueRegex=""></Item>
+            </Value>
+        </Setting>
+        <Setting Name="Frontend::Module###AdminOTAI" Required="0" Valid="1">
+            <Description Translatable="1">Admin AI section.</Description>
+            <Navigation>Frontend::Admin::ModuleRegistration</Navigation>
+            <Value>
+                <Item ValueType="FrontendRegistration">
+                    <Hash>
+                        <Item Key="Group"><Array><Item>admin</Item></Array></Item>
+                        <Item Key="GroupRo"><Array></Array></Item>
+                        <Item Key="Description" Translatable="1">Queue and Priority classification agents.</Item>
+                        <Item Key="Title" Translatable="1">AI</Item>
+                        <Item Key="NavBarName">Admin</Item>
+                    </Hash>
+                </Item>
+            </Value>
+        </Setting>
+        <Setting Name="Frontend::NavigationModule###AdminOTAI" Required="0" Valid="1">
+            <Description Translatable="1">Admin overview entry for the AI section.</Description>
+            <Navigation>Frontend::Admin::ModuleRegistration::AdminOverview</Navigation>
+            <Value>
+                <Hash>
+                    <Item Key="Group"><Array><Item>admin</Item></Array></Item>
+                    <Item Key="Module">Kernel::Output::HTML::NavBar::ModuleAdmin</Item>
+                    <Item Key="Name" Translatable="1">AI</Item>
+                    <Item Key="Block">Automation</Item>
+                    <Item Key="Description" Translatable="1">Queue and Priority agent tiles.</Item>
+                    <Item Key="IconBig">fa-magic</Item>
+                    <Item Key="Prio">8100</Item>
+                </Hash>
+            </Value>
+        </Setting>
+        <Setting Name="Frontend::Module###AdminOTAIQueueAgent" Required="0" Valid="1">
+            <Description Translatable="1">Queue agent editor.</Description>
+            <Navigation>Frontend::Admin::ModuleRegistration</Navigation>
+            <Value>
+                <Item ValueType="FrontendRegistration">
+                    <Hash>
+                        <Item Key="Group"><Array><Item>admin</Item></Array></Item>
+                        <Item Key="Description" Translatable="1">Configure and publish the queue agent.</Item>
+                        <Item Key="Title" Translatable="1">Queue agent</Item>
+                        <Item Key="NavBarName">Admin</Item>
+                    </Hash>
+                </Item>
+            </Value>
+        </Setting>
+        <Setting Name="Frontend::Module###AdminOTAIPriorityAgent" Required="0" Valid="1">
+            <Description Translatable="1">Priority agent editor.</Description>
+            <Navigation>Frontend::Admin::ModuleRegistration</Navigation>
+            <Value>
+                <Item ValueType="FrontendRegistration">
+                    <Hash>
+                        <Item Key="Group"><Array><Item>admin</Item></Array></Item>
+                        <Item Key="Description" Translatable="1">Configure and publish the priority agent.</Item>
+                        <Item Key="Title" Translatable="1">Priority agent</Item>
+                        <Item Key="NavBarName">Admin</Item>
+                    </Hash>
+                </Item>
+            </Value>
+        </Setting>
+        <Setting Name="Queue::EventModulePost###OTAIDescription" Required="0" Valid="1">
+            <Description Translatable="1">Stores the AI classification description after a queue is created or updated.</Description>
+            <Navigation>Core::Event::Queue</Navigation>
+            <Value>
+                <Hash>
+                    <Item Key="Module">Kernel::System::Queue::Event::OTAIDescription</Item>
+                    <Item Key="Event">(QueueCreate|QueueUpdate)</Item>
+                    <Item Key="Transaction">0</Item>
+                </Hash>
+            </Value>
+        </Setting>
+        <Setting Name="PreApplicationModule###OTAIDescriptionSave" Required="0" Valid="1">
+            <Description Translatable="1">Stores the AI classification description when a priority is updated.</Description>
+            <Navigation>Frontend::Agent::PreApplicationModule</Navigation>
+            <Value>
+                <Item ValueType="String" ValueRegex="">Kernel::System::OTAIDescriptionSave</Item>
+            </Value>
+        </Setting>
+        <Setting Name="Frontend::Output::FilterElementPost###OTAIDescriptionField" Required="0" Valid="1">
+            <Description Translatable="1">Adds the AI classification description on Admin Queue and Admin Priority.</Description>
+            <Navigation>Frontend::Base::OutputFilter</Navigation>
+            <Value>
+                <Hash>
+                    <Item Key="Module">Kernel::Output::HTML::FilterElementPost::OTAIDescriptionField</Item>
+                    <Item Key="Templates">
+                        <Hash>
+                            <Item Key="AdminQueue">1</Item>
+                            <Item Key="AdminPriority">1</Item>
+                        </Hash>
+                    </Item>
+                </Hash>
+            </Value>
+        </Setting>
+        <Setting Name="Loader::Admin::CommonJS###015-OTAIAdmin" Required="0" Valid="1">
+            <Description Translatable="1">Hosts the AI admin Lit elements.</Description>
+            <Navigation>Frontend::Base::Loader</Navigation>
+            <Value>
+                <Array>
+                    <Item>Core.Agent.OTAIAdmin.js</Item>
+                </Array>
+            </Value>
+        </Setting>
+    </otobo_config>
+</otrs_config>

@@ -1,2 +1,2 @@
 #!/bin/sh
-exec node .githooks/public-guard.cjs push
+exec node .githooks/public-guard.cjs push "$1"

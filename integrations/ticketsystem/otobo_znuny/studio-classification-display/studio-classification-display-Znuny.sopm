@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<otrs_package version="1.0">
+    <Name>studio-classification-display</Name>
+    <Version>0.1.0</Version>
+    <Framework>7.0.x</Framework>
+    <Framework>7.1.x</Framework>
+    <Framework>7.2.x</Framework>
+    <Vendor>Open Ticket AI</Vendor>
+    <URL>https://www.openticketai.com</URL>
+    <License>GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007</License>
+    <PackageRequired Version="1.5.0">REST-API</PackageRequired>
+    <Description Lang="en">studio-classification-display for Znuny.</Description>
+    <BuildDate>?</BuildDate>
+    <BuildHost>?</BuildHost>
+    <Filelist>
+        <File Permission="644" Location="Kernel/Config/Files/XML/StudioClassificationDisplay.xml" />
+        <File Permission="644" Location="Kernel/Language/de_StudioClassificationDisplay.pm" />
+        <File Permission="644" Location="Kernel/Language/en_StudioClassificationDisplay.pm" />
+        <File Permission="644" Location="Kernel/Modules/AgentTicketOTAIAttributes.pm" />
+        <File Permission="644" Location="Kernel/Output/HTML/FilterElementPost/OTAIClassificationHints.pm" />
+        <File Permission="644" Location="Kernel/Output/HTML/OTAIClassification/Attributes.pm" />
+        <File Permission="644" Location="Kernel/Output/HTML/OTAIClassification/History.pm" />
+        <File Permission="644" Location="Kernel/Output/HTML/OTAIClassification/Registry.pm" />
+        <File Permission="644" Location="Kernel/Output/HTML/OTAIClassification/Sidebar.pm" />
+        <File Permission="644" Location="Kernel/Output/HTML/OTAIShadow.pm" />
+        <File Permission="644" Location="Kernel/Output/HTML/Templates/Standard/AgentTicketOTAIAttributes.tt" />
+        <File Permission="644" Location="Kernel/System/OTAIMetadata/Name.pm" />
+        <File Permission="644" Location="Kernel/System/OTAIMetadata/Setup.pm" />
+        <File Permission="644" Location="var/httpd/htdocs/js/Core.Agent.OTAIClassification.js" />
+        <File Permission="644" Location="var/httpd/htdocs/js/otai-lit-ticketsystem.js" />
+        <File Permission="644" Location="var/httpd/htdocs/skins/Agent/default/css/otai-ce-tokens.css" />
+    </Filelist>
+    <CodeInstall Type="post"><![CDATA[
+        $Kernel::OM->Get('Kernel::System::OTAIMetadata::Setup')->Install( Event => 'Install' );
+    ]]></CodeInstall>
+    <CodeReinstall Type="post"><![CDATA[
+        $Kernel::OM->Get('Kernel::System::OTAIMetadata::Setup')->Install( Event => 'Reinstall' );
+    ]]></CodeReinstall>
+    <CodeUpgrade Type="post"><![CDATA[
+        $Kernel::OM->Get('Kernel::System::OTAIMetadata::Setup')->Install( Event => 'Upgrade' );
+    ]]></CodeUpgrade>
+</otrs_package>
