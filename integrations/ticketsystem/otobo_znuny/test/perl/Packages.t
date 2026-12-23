@@ -39,8 +39,9 @@ like( $Review, qr/Return.*Zoom/s, 'zoom accept reads the Return parameter' );
 like( $Review, qr/Action=AgentTicketZoom/, 'zoom accept returns to the ticket view' );
 like( $Review, qr/previous_id/, 'review stores the previous destination id' );
 like( $Review, qr/_ExistingDestinationID/, 'reset looks up whether the previous destination still exists' );
-like( $Review, qr/QueueLookup/, 'reset checks the queue catalog before treating a destination as gone' );
-like( $Review, qr/PriorityLookup/, 'reset checks the priority catalog before treating a destination as gone' );
+like( $Review, qr/QueueGet/, 'reset checks the queue catalog before treating a destination as gone' );
+like( $Review, qr/PriorityGet/, 'reset checks the priority catalog before treating a destination as gone' );
+like( $Review, qr/_ValidDestination/, 'reset treats a deactivated destination as gone' );
 like( $Review, qr/return 0 if !exists \$List\{\$ID\}/, 'reset refuses a previous destination this agent cannot use' );
 like( $Review, qr/\\u003c/, 'review card escapes JSON for a script tag' );
 

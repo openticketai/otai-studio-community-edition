@@ -239,9 +239,10 @@ sub _ResetDecisions {
     my $Previous = $Last->{previous_value} || '';
     my %List     = _OptionList( %Param, Name => $Name );
     my $ID       = _ExistingDestinationID(
-        Name  => $Name,
-        ID    => $Last->{previous_id} || '',
-        Label => $Previous,
+        Name   => $Name,
+        ID     => $Last->{previous_id} || '',
+        Label  => $Previous,
+        UserID => $Param{UserID},
     );
     if ( $ID ne '' ) {
         return 0 if !exists $List{$ID};
@@ -431,21 +432,64 @@ sub _ExistingDestinationID {
     my $Label = $Param{Label} || '';
     if ( $Param{Name} eq 'queue' ) {
         my $QueueObject = $Kernel::OM->Get('Kernel::System::Queue');
-        if ( $ID ne '' && $QueueObject->QueueLookup( QueueID => $ID ) ) {
-            return $ID;
+        my %Queue;
+        if ( $ID ne '' ) {
+            %Queue = $QueueObject->QueueGet( ID => $ID );
         }
-        return $QueueObject->QueueLookup( Queue => $Label ) || '' if $Label ne '';
-        return '';
+        if ( !$Queue{QueueID} && $Label ne '' ) {
+            %Queue = $QueueObject->QueueGet( Name => $Label );
+        }
+        return '' if !$Queue{QueueID} || !_ValidDestination( ValidID => $Queue{ValidID} );
+        return $Queue{QueueID};
     }
     if ( $Param{Name} eq 'priority' ) {
         my $PriorityObject = $Kernel::OM->Get('Kernel::System::Priority');
-        if ( $ID ne '' && $PriorityObject->PriorityLookup( PriorityID => $ID ) ) {
-            return $ID;
+        my $PriorityID     = $ID;
+        if ( $PriorityID eq '' && $Label ne '' ) {
+            $PriorityID = _PriorityIDForLabel(
+                PriorityObject => $PriorityObject,
+                Label          => $Label,
+            );
         }
-        return $PriorityObject->PriorityLookup( Priority => $Label ) || '' if $Label ne '';
-        return '';
+        return '' if $PriorityID eq '';
+        my %Priority = $PriorityObject->PriorityGet(
+            PriorityID => $PriorityID,
+            UserID     => $Param{UserID},
+        );
+        if ( !$Priority{ID} && $Label ne '' ) {
+            $PriorityID = _PriorityIDForLabel(
+                PriorityObject => $PriorityObject,
+                Label          => $Label,
+            );
+            return '' if $PriorityID eq '';
+            %Priority = $PriorityObject->PriorityGet(
+                PriorityID => $PriorityID,
+                UserID     => $Param{UserID},
+            );
+        }
+        return '' if !$Priority{ID} || !_ValidDestination( ValidID => $Priority{ValidID} );
+        return $Priority{ID};
     }
     return '';
+}
+
+sub _PriorityIDForLabel {
+    my (%Param) = @_;
+    my %All = $Param{PriorityObject}->PriorityList( Valid => 0 );
+    for my $ID ( keys %All ) {
+        return $ID if ( $All{$ID} || '' ) eq $Param{Label};
+    }
+    return '';
+}
+
+sub _ValidDestination {
+    my (%Param) = @_;
+    return 0 if !$Param{ValidID};
+    my $Valid = $Kernel::OM->Get('Kernel::System::Valid')->ValidLookup(
+        ValidID => $Param{ValidID},
+    );
+    return 1 if $Valid && $Valid eq 'valid';
+    return 0;
 }
 
 sub _IdForLabel {
