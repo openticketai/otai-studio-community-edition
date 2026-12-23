@@ -238,12 +238,13 @@ sub _ResetDecisions {
     return 0 if $Name !~ /^(?:queue|priority)\z/;
     my $Previous = $Last->{previous_value} || '';
     my %List     = _OptionList( %Param, Name => $Name );
-    my $ID       = $Last->{previous_id} || '';
-    $ID = '' if $ID ne '' && !exists $List{$ID};
-    if ( $ID eq '' ) {
-        $ID = _IdForLabel( List => \%List, Label => $Previous ) || '';
-    }
+    my $ID       = _ExistingDestinationID(
+        Name  => $Name,
+        ID    => $Last->{previous_id} || '',
+        Label => $Previous,
+    );
     if ( $ID ne '' ) {
+        return 0 if !exists $List{$ID};
         return 0 if !_SetStandardByID( %Param, Name => $Name, ID => $ID );
     }
     my $Details = $Param{Ticket}{ 'DynamicField_' . $Param{ReviewField}{Details} } || '';
@@ -422,6 +423,29 @@ sub _OptionList {
         );
     }
     return ();
+}
+
+sub _ExistingDestinationID {
+    my (%Param) = @_;
+    my $ID    = $Param{ID}    || '';
+    my $Label = $Param{Label} || '';
+    if ( $Param{Name} eq 'queue' ) {
+        my $QueueObject = $Kernel::OM->Get('Kernel::System::Queue');
+        if ( $ID ne '' && $QueueObject->QueueLookup( QueueID => $ID ) ) {
+            return $ID;
+        }
+        return $QueueObject->QueueLookup( Queue => $Label ) || '' if $Label ne '';
+        return '';
+    }
+    if ( $Param{Name} eq 'priority' ) {
+        my $PriorityObject = $Kernel::OM->Get('Kernel::System::Priority');
+        if ( $ID ne '' && $PriorityObject->PriorityLookup( PriorityID => $ID ) ) {
+            return $ID;
+        }
+        return $PriorityObject->PriorityLookup( Priority => $Label ) || '' if $Label ne '';
+        return '';
+    }
+    return '';
 }
 
 sub _IdForLabel {

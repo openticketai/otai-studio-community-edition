@@ -38,7 +38,10 @@ like( $Review, qr/!\@Attributes && !\@\{\$Actions\}/, 'finished review stays ope
 like( $Review, qr/Return.*Zoom/s, 'zoom accept reads the Return parameter' );
 like( $Review, qr/Action=AgentTicketZoom/, 'zoom accept returns to the ticket view' );
 like( $Review, qr/previous_id/, 'review stores the previous destination id' );
-like( $Review, qr/exists \$List\{\$ID\}/, 'reset still clears an action whose previous destination is gone' );
+like( $Review, qr/_ExistingDestinationID/, 'reset looks up whether the previous destination still exists' );
+like( $Review, qr/QueueLookup/, 'reset checks the queue catalog before treating a destination as gone' );
+like( $Review, qr/PriorityLookup/, 'reset checks the priority catalog before treating a destination as gone' );
+like( $Review, qr/return 0 if !exists \$List\{\$ID\}/, 'reset refuses a previous destination this agent cannot use' );
 like( $Review, qr/\\u003c/, 'review card escapes JSON for a script tag' );
 
 my $Dashboard = slurp("$Root/studio-human-review/Kernel/Output/HTML/Dashboard/OTAIHumanReview.pm");
