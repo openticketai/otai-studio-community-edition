@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<otrs_config version="2.0" init="Application">
+    <otobo_config version="2.0" init="Application">
+        <Setting Name="Frontend::Module###AgentTicketOTAIHumanReview" Required="0" Valid="1">
+            <Description Translatable="1">Frontend module registration for human review.</Description>
+            <Navigation>Frontend::Agent::ModuleRegistration</Navigation>
+            <Value>
+                <Item ValueType="FrontendRegistration">
+                    <Hash>
+                        <Item Key="Group"><Array></Array></Item>
+                        <Item Key="GroupRo"><Array></Array></Item>
+                        <Item Key="Description" Translatable="1">Confirm or correct attributes flagged for human review.</Item>
+                        <Item Key="Title" Translatable="1">Human Review</Item>
+                        <Item Key="NavBarName">Ticket</Item>
+                    </Hash>
+                </Item>
+            </Value>
+        </Setting>
+        <Setting Name="Ticket::Frontend::MenuModule###205-OTAIHumanReview" Required="0" Valid="1">
+            <Description Translatable="1">Shows Human Review while a review line remains.</Description>
+            <Navigation>Frontend::Agent::View::TicketZoom::MenuModule</Navigation>
+            <Value>
+                <Hash>
+                    <Item Key="Module">Kernel::Output::HTML::TicketMenu::OTAIHumanReview</Item>
+                    <Item Key="Name" Translatable="1">Human Review</Item>
+                    <Item Key="Description" Translatable="1">Confirm or correct attributes flagged for human review</Item>
+                    <Item Key="Action">AgentTicketOTAIHumanReview</Item>
+                    <Item Key="Link">Action=AgentTicketOTAIHumanReview;TicketID=[% Data.TicketID | html %]</Item>
+                    <Item Key="PopupType">TicketAction</Item>
+                </Hash>
+            </Value>
+        </Setting>
+        <Setting Name="DashboardBackend###0155-OTAI-HumanReview" Required="0" Valid="1">
+            <Description Translatable="1">Dashboard widget listing tickets whose human-review details still contain a review line.</Description>
+            <Navigation>Frontend::Agent::View::Dashboard</Navigation>
+            <Value>
+                <Hash>
+                    <Item Key="Module">Kernel::Output::HTML::Dashboard::OTAIHumanReview</Item>
+                    <Item Key="Title" Translatable="1">Human Review Needed</Item>
+                    <Item Key="Attributes">StateType=open;StateType=new;DynamicField_OTAIHumanReviewDetails_Like=*&lt;*;</Item>
+                    <Item Key="Filter" Translatable="1">All</Item>
+                    <Item Key="Time">Age</Item>
+                    <Item Key="Limit">10</Item>
+                    <Item Key="Permission">rw</Item>
+                    <Item Key="Block">ContentLarge</Item>
+                    <Item Key="Default">1</Item>
+                    <Item Key="CacheTTLLocal">0.5</Item>
+                </Hash>
+            </Value>
+        </Setting>
+        <Setting Name="Loader::Agent::CommonJS###016-OTAIHumanReview" Required="0" Valid="1">
+            <Description Translatable="1">Hosts the human review Lit cards.</Description>
+            <Navigation>Frontend::Base::Loader</Navigation>
+            <Value>
+                <Array>
+                    <Item>Core.Agent.OTAIHumanReview.js</Item>
+                </Array>
+            </Value>
+        </Setting>
+    </otobo_config>
+</otrs_config>

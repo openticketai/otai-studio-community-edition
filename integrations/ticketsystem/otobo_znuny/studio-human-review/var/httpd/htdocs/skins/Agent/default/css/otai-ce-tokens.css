@@ -1,0 +1,37 @@
+/* Light agent-chrome tokens so otai-lit-ui resolves on OTOBO and Znuny. */
+:root,
+otai-ui,
+otai-ts-classification-card,
+otai-ts-review-card,
+otai-ts-admin-tile,
+otai-ts-agent-editor,
+otai-ts-description-field {
+  --color-primary: #a60df2;
+  --color-primary-dark: #7b09b5;
+  --color-primary-light: #d475fd;
+  --color-brand-400: #d475fd;
+  --color-brand-500: #bd41f8;
+  --color-brand-600: #a60df2;
+  --color-success: #16a34a;
+  --color-success-dark: #15803d;
+  --color-info: #0284c7;
+  --color-warning: #d97706;
+  --color-warning-dark: #b45309;
+  --color-danger: #dc2626;
+  --color-danger-dark: #b91c1c;
+  --color-white: #ffffff;
+  --color-surface-dark: #ffffff;
+  --color-surface-lighter: #f8fafc;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #f1f5f9;
+  --color-border-dark: #e2e8f0;
+  --color-background-dark: #f8fafc;
+  --color-text-1: #0f172a;
+  --color-text-2: #64748b;
+  --color-text-dim: #94a3b8;
+  --radius-xl: 1rem;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  --otai-density: 1;
+}

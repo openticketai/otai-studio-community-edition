@@ -1,0 +1,64 @@
+# Standalone package checks. Not an OTOBO UnitTest.
+use strict;
+use warnings;
+use utf8;
+
+use FindBin qw($Bin);
+use Test::More;
+use File::Spec;
+
+my $Root = File::Spec->catdir( $Bin, '..', '..' );
+
+sub slurp {
+    my ($Path) = @_;
+    open my $FH, '<:encoding(UTF-8)', $Path or die $Path;
+    local $/;
+    my $Text = <$FH>;
+    close $FH;
+    return $Text;
+}
+
+my $Registry = slurp("$Root/studio-classification-display/Kernel/Output/HTML/OTAIClassification/Registry.pm");
+like( $Registry, qr/QueueConfidence/, 'registry names QueueConfidence' );
+like( $Registry, qr/PriorityConfidence/, 'registry names PriorityConfidence' );
+unlike( $Registry, qr/TypeConfidence/, 'registry does not name TypeConfidence' );
+unlike( $Registry, qr/ServiceConfidence/, 'registry does not name ServiceConfidence' );
+
+my $Setup = slurp("$Root/studio-classification-display/Kernel/System/OTAIMetadata/Setup.pm");
+unlike( $Setup, qr/TypeConfidence/, 'classification setup skips TypeConfidence' );
+unlike( $Setup, qr/ServiceConfidence/, 'classification setup skips ServiceConfidence' );
+
+my $Review = slurp("$Root/studio-human-review/Kernel/Modules/AgentTicketOTAIHumanReview.pm");
+like( $Review, qr/TicketQueueSet/, 'review can set the queue' );
+like( $Review, qr/move_into/, 'review checks destination permission' );
+like( $Review, qr/canAccept/, 'review hides Accept when the destination is refused' );
+
+my $Store = slurp("$Root/studio-admin-configuration/Kernel/System/OTAIDescription.pm");
+like( $Store, qr/otai_description/, 'description store uses otai_description' );
+like( $Store, qr/OverlayComment/, 'description store overlays catalog comments' );
+
+my $Client = slurp("$Root/studio-admin-configuration/Kernel/System/OTAIStudioCE/Client.pm");
+like( $Client, qr/Studio backend URL is not set/, 'client fails loud without a Studio URL' );
+like( $Client, qr/Studio API token is not set/, 'client fails loud without a Studio token' );
+like( $Client, qr{/v1/drafts/}, 'client calls Studio drafts' );
+
+my $Admin = slurp("$Root/studio-admin-configuration/Kernel/Modules/AdminOTAI.pm");
+like( $Admin, qr/AdminOTAIQueueAgent/, 'AI section opens the Queue tile' );
+like( $Admin, qr/AdminOTAIPriorityAgent/, 'AI section opens the Priority tile' );
+unlike( $Admin, qr/all-agents/, 'AI section has no combined tile' );
+
+for my $Name (
+    'studio-classification-display',
+    'studio-human-review',
+    'studio-admin-configuration',
+    )
+{
+    ok( -f "$Root/$Name/$Name-OTOBO.sopm", "$Name OTOBO manifest exists" );
+    ok( -f "$Root/$Name/$Name-Znuny.sopm", "$Name Znuny manifest exists" );
+    ok( -f "$Root/$Name/var/httpd/htdocs/js/otai-lit-ticketsystem.js", "$Name ships the Lit bundle" );
+}
+
+my $HumanSOPM = slurp("$Root/studio-human-review/studio-human-review-OTOBO.sopm");
+like( $HumanSOPM, qr/studio-classification-display/, 'human review requires classification display' );
+
+done_testing();

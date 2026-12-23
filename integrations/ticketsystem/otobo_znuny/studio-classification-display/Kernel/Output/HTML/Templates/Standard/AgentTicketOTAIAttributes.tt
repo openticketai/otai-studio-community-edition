@@ -1,0 +1,49 @@
+<div class="LayoutPopup ARIARoleMain">
+    <div class="Header">
+        <ul class="HeaderPopup">
+            <li class="HeaderPopupleft">
+                [% Translate("Classification attributes of %s%s%s", Config('Ticket::Hook'), Config('Ticket::HookDivider'), Data.TicketNumber) | html %]
+                [% IF Data.Title %]
+                    &mdash; [% Data.Title | html %]
+                [% END %]
+            </li>
+            <li class="HeaderPopupright">
+                <a class="CancelClosePopup" href="#">[% Translate("Cancel & close") | html %]</a>
+            </li>
+        </ul>
+    </div>
+    <div class="Content">
+        <div class="WidgetSimple">
+            <div class="Header">
+                <h2>[% Translate("Classification DynamicFields") | html %] ([% Data.Prefix | html %]*)</h2>
+            </div>
+            <div class="Content">
+                [% RenderBlockStart("NoFields") %]
+                <p>
+                    [% Translate("No ticket DynamicFields with prefix %s were found.", Data.Prefix) | html %]
+                </p>
+                [% RenderBlockEnd("NoFields") %]
+                [% RenderBlockStart("HasFields") %]
+                <table class="DataTable">
+                    <thead>
+                        <tr>
+                            <th>[% Translate("Field") | html %]</th>
+                            <th>[% Translate("Name") | html %]</th>
+                            <th>[% Translate("Value") | html %]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                [% RenderBlockStart("Row") %]
+                        <tr[% IF !Data.HasValue %] class="Empty"[% END %]>
+                            <td>[% Translate(Data.Label) | html %]</td>
+                            <td><code>[% Data.Name | html %]</code></td>
+                            <td>[% Data.Value | html %]</td>
+                        </tr>
+                [% RenderBlockEnd("Row") %]
+                    </tbody>
+                </table>
+                [% RenderBlockEnd("HasFields") %]
+            </div>
+        </div>
+    </div>
+</div>
