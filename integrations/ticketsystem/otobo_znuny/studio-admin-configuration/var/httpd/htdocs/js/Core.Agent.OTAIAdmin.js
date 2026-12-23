@@ -32,23 +32,9 @@
             tile.href = data.href || "";
         });
     }
-    function bootDescription() {
-        document.querySelectorAll("otai-ts-description-field").forEach(function (field) {
-            var hidden = field.parentNode && field.parentNode.querySelector("input[name='OTAIDescription']");
-            if (hidden && hidden.value) {
-                field.value = hidden.value;
-            }
-            field.addEventListener("otai-ts-description", function (event) {
-                if (hidden) {
-                    hidden.value = event.detail.value;
-                }
-            });
-        });
-    }
     function boot() {
         bootEditor();
         bootTiles();
-        bootDescription();
     }
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", boot);

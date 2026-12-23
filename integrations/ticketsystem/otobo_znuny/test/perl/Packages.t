@@ -33,6 +33,13 @@ like( $Review, qr/TicketQueueSet/, 'review can set the queue' );
 like( $Review, qr/move_into/, 'review checks destination permission' );
 like( $Review, qr/canAccept/, 'review hides Accept when the destination is refused' );
 
+my $Sidebar = slurp("$Root/studio-classification-display/Kernel/Output/HTML/OTAIClassification/Sidebar.pm");
+like( $Sidebar, qr/key\s*=>\s*\$Attribute->\{key\}/, 'classification card sends the attribute key' );
+
+my $DescriptionField = slurp("$Root/studio-admin-configuration/Kernel/Output/HTML/FilterElementPost/OTAIDescriptionField.pm");
+like( $DescriptionField, qr/otai-ts-description-field name="OTAIDescription"/, 'description field posts as OTAIDescription' );
+unlike( $DescriptionField, qr/input type="hidden" name="OTAIDescription"/, 'description field does not rely on a hidden input' );
+
 my $Store = slurp("$Root/studio-admin-configuration/Kernel/System/OTAIDescription.pm");
 like( $Store, qr/otai_description/, 'description store uses otai_description' );
 like( $Store, qr/OverlayComment/, 'description store overlays catalog comments' );

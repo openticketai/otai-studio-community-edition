@@ -65,6 +65,7 @@ sub HTML {
         my $Native = $Ticket{ $Attribute->{label} } || '';
         next if !defined $Raw || $Raw eq '';
         my %Row = (
+            key   => $Attribute->{key},
             label => $Label,
             text  => $LanguageObject->Translate($Native),
         );

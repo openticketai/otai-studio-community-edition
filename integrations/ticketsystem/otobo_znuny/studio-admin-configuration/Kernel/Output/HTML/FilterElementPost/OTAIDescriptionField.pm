@@ -67,12 +67,11 @@ sub Run {
     $Safe =~ s{"}{&quot;}g;
 
     my $WebPath = $Kernel::OM->Get('Kernel::Config')->Get('Frontend::WebPath') || '/otobo-web/';
-    my $Field   = qq{<div class="Field"><label>AI classification description</label>}
-        . qq{<input type="hidden" name="OTAIDescription" value="$Safe">}
+    my $Field   = qq{<div class="Field">}
         . qq{<link rel="stylesheet" href="$WebPath"skins/Agent/default/css/otai-ce-tokens.css>}
         . qq{<script type="module" src="$WebPath"js/otai-lit-ticketsystem.js"></script>}
         . qq{<script src="$WebPath"js/Core.Agent.OTAIAdmin.js"></script>}
-        . q{<otai-ts-description-field></otai-ts-description-field></div>};
+        . qq{<otai-ts-description-field name="OTAIDescription" value="$Safe"></otai-ts-description-field></div>};
 
     if ( ${ $Param{Data} } =~ m{</form>} ) {
         ${ $Param{Data} } =~ s{</form>}{$Field</form>};
