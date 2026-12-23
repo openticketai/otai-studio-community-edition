@@ -149,6 +149,7 @@ sub _Render {
                 options    => \@Options,
             },
         );
+        $Payload = _ScriptJSON($Payload);
         $Body .= qq{<script type="application/json" id="OTAIReviewCardData-$Name">$Payload</script>}
             . qq{<otai-ts-review-card attribute="$Name"></otai-ts-review-card>}
             . qq{<form id="OTAIReviewForm-$Name" method="post" action="$Base">}
@@ -225,11 +226,18 @@ sub _ResetDecisions {
     my $ID       = _IdForLabel( List => \%List, Label => $Previous );
     return 0 if !$ID || !_SetStandardByID( %Param, Name => $Name, ID => $ID );
     pop @{$Actions};
-    return _SaveActions(
+    return 0 if !_SaveActions(
         TicketID     => $Param{TicketID},
         UserID       => $Param{UserID},
         ActionsField => $Param{ReviewField}{Actions},
         Actions      => $Actions,
+    );
+    my $Details = $Param{Ticket}{ 'DynamicField_' . $Param{ReviewField}{Details} } || '';
+    return _SaveDetails(
+        TicketID    => $Param{TicketID},
+        UserID      => $Param{UserID},
+        ReviewField => $Param{ReviewField},
+        Details     => _UnmarkReviewed( $Details, $Name ),
     );
 }
 
@@ -258,7 +266,7 @@ sub _DetailFacts {
     my ($Details) = @_;
     my %Facts;
     for my $Line ( split /\n/, $Details || '' ) {
-        next if $Line !~ /^([^:]+):\s+(.+?)\s+(\d+(?:\.\d+)?)\s+<\s+(\d+(?:\.\d+)?)\s*(?:reviewed)?\s*$/;
+        next if $Line !~ /^([^:]+):\s+(.+?)\s+(\d+(?:\.\d+)?)\s+(?:<\s+)?(\d+(?:\.\d+)?)\s*(?:reviewed)?\s*$/;
         $Facts{ lc $1 } = { label => $2, confidence => $3 + 0, threshold => $4 + 0 };
     }
     return %Facts;
@@ -270,7 +278,25 @@ sub _MarkReviewed {
     for my $Line ( split /\n/, $Details || '' ) {
         next if $Line !~ /\S/;
         if ( $Line =~ /^([^:]+):\s+(.+?)\s+(\d+(?:\.\d+)?)\s+<\s+(\d+(?:\.\d+)?)\s*$/ && lc($1) eq lc( $Name || '' ) ) {
-            push @Kept, $Line . ' reviewed';
+            push @Kept, sprintf '%s: %s %s %s reviewed', $1, $2, $3, $4;
+            next;
+        }
+        push @Kept, $Line;
+    }
+    return join "\n", @Kept;
+}
+
+sub _UnmarkReviewed {
+    my ( $Details, $Name ) = @_;
+    my @Kept;
+    for my $Line ( split /\n/, $Details || '' ) {
+        next if $Line !~ /\S/;
+        if (
+            $Line =~ /^([^:]+):\s+(.+?)\s+(\d+(?:\.\d+)?)\s+(?:<\s+)?(\d+(?:\.\d+)?)\s+reviewed\s*$/
+            && lc($1) eq lc( $Name || '' )
+            )
+        {
+            push @Kept, sprintf '%s: %s %s < %s', $1, $2, $3, $4;
             next;
         }
         push @Kept, $Line;
@@ -398,6 +424,13 @@ sub _AttributeLabel {
     return $LayoutObject->{LanguageObject}->Translate('Queue')    if $Name eq 'queue';
     return $LayoutObject->{LanguageObject}->Translate('Priority') if $Name eq 'priority';
     return $Name;
+}
+
+sub _ScriptJSON {
+    my ($JSON) = @_;
+    $JSON //= '';
+    $JSON =~ s/</\\u003c/g;
+    return $JSON;
 }
 
 1;

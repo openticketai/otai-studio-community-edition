@@ -39,6 +39,9 @@ sub Run {
         },
     );
 
+    $Queue    =~ s/</\\u003c/g;
+    $Priority =~ s/</\\u003c/g;
+
     my $Output = $LayoutObject->Header();
     $Output .= $LayoutObject->NavigationBar();
     $Output .= qq{<link rel="stylesheet" href="$WebPath"skins/Agent/default/css/otai-ce-tokens.css>};

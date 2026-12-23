@@ -51,6 +51,8 @@ sub HTML {
     my $Base           = $LayoutObject->{Baselink} || 'index.pl?';
     my $Href           = $Base . 'Action=AgentTicketOTAIHumanReview;TicketID=' . $TicketID;
     my $CanReview      = _CanReview( $TicketObject, $TicketID, $UserID );
+    my @Fields         = _WidgetFields($Source);
+    my %Widget         = map { lc( $_->{Label} ) => $_->{Value} } @Fields;
 
     my @Rows = (
         {
@@ -64,6 +66,7 @@ sub HTML {
         my $Raw    = $Ticket{ 'DynamicField_' . $Names->FieldName( $Attribute->{field} ) };
         my $Native = $Ticket{ $Attribute->{label} } || '';
         next if !defined $Raw || $Raw eq '';
+        next if @Fields && !exists $Widget{ lc $Label };
         my %Row = (
             key   => $Attribute->{key},
             label => $Label,
@@ -98,8 +101,44 @@ sub HTML {
         push @Rows, \%Row;
     }
 
-    push @Rows, { label => $LanguageObject->Translate('Owner'), text => $Ticket{Owner} || '' }
-        if ( $Ticket{Owner} || '' ) =~ /\S/;
+    my %Shown = map { lc( $_->{label} ) => 1 } @Rows;
+    _PushNativeRow(
+        \@Rows,
+        \%Shown,
+        $LanguageObject->Translate('Owner'),
+        $Widget{ lc( $LanguageObject->Translate('Owner') ) },
+        $Ticket{Owner},
+    );
+    _PushNativeRow(
+        \@Rows,
+        \%Shown,
+        $LanguageObject->Translate('Customer ID'),
+        $Widget{ lc( $LanguageObject->Translate('Customer ID') ) },
+        $Ticket{CustomerID},
+    );
+    for my $Field (@Fields) {
+        next if $Shown{ lc $Field->{Label} };
+        my $Text = _Plain( $Field->{Value} );
+        next if $Text !~ /\S/;
+        push @Rows, { label => $Field->{Label}, text => $Text };
+        $Shown{ lc $Field->{Label} } = 1;
+    }
+    if ( !@Fields ) {
+        for my $Native (
+            [ Queue        => $Ticket{Queue} ],
+            [ Priority     => $Ticket{Priority} ],
+            [ Type         => $Ticket{Type} ],
+            [ Service      => $Ticket{Service} ],
+            )
+        {
+            my $Label = $LanguageObject->Translate( $Native->[0] );
+            next if $Shown{ lc $Label };
+            my $Text = $Native->[1] || '';
+            next if $Text !~ /\S/;
+            $Text = $LanguageObject->Translate($Text) if $Native->[0] eq 'Priority';
+            push @Rows, { label => $Label, text => $Text };
+        }
+    }
 
     my $JSON = $Kernel::OM->Get('Kernel::System::JSON')->Encode(
         Data => [
@@ -114,8 +153,9 @@ sub HTML {
         ],
     );
     return if !defined $JSON;
+    $JSON = _ScriptJSON($JSON);
 
-    my $Heading = $LayoutObject->{LanguageObject}->Translate('Ticket Information');
+    my $Heading = _EscapeAttr( $LayoutObject->{LanguageObject}->Translate('Ticket Information') );
     my $Token   = $LayoutObject->{UserChallengeToken} || '';
     my $Inner   = qq{<script type="application/json" id="OTAIClassificationCardData" data-heading="$Heading">$JSON</script>}
         . q{<otai-ts-classification-card></otai-ts-classification-card>}
@@ -220,6 +260,66 @@ sub _SameText {
     $Left  =~ s/^\s+|\s+$//g;
     $Right =~ s/^\s+|\s+$//g;
     return $Left ne '' && lc($Left) eq lc($Right);
+}
+
+sub _WidgetFields {
+    my ($HTML) = @_;
+    my @Fields;
+    while ( ( $HTML || '' ) =~ m{<label[^>]*>\s*(.*?)\s*</label>(.*?)(?=<label\b|\z)}sg ) {
+        my ( $LabelHTML, $Rest ) = ( $1, $2 );
+        my $Label = $LabelHTML;
+        $Label =~ s/<[^>]+>//g;
+        $Label =~ s/:\s*$//;
+        $Label =~ s/^\s+|\s+$//g;
+        next if $Label eq '';
+        my $Value = '';
+        if ( $Rest =~ m{<(p|span|div)\b[^>]*class="[^"]*\bValue\b[^"]*"[^>]*>(.*?)</\1>}s ) {
+            $Value = $2;
+            $Value =~ s/^\s+|\s+$//g;
+        }
+        push @Fields, { Label => $Label, Value => $Value };
+    }
+    return @Fields;
+}
+
+sub _PushNativeRow {
+    my ( $Rows, $Shown, $Label, $WidgetHTML, $Fallback ) = @_;
+    return if $Shown->{ lc $Label };
+    my $Text = defined $WidgetHTML && $WidgetHTML =~ /\S/ ? _Plain($WidgetHTML) : ( $Fallback || '' );
+    return if $Text !~ /\S/;
+    push @{$Rows}, { label => $Label, text => $Text };
+    $Shown->{ lc $Label } = 1;
+    return;
+}
+
+sub _Plain {
+    my ($HTML) = @_;
+    $HTML //= '';
+    $HTML =~ s/<[^>]+>//g;
+    $HTML =~ s/&nbsp;/ /g;
+    $HTML =~ s/&amp;/&/g;
+    $HTML =~ s/&lt;/</g;
+    $HTML =~ s/&gt;/>/g;
+    $HTML =~ s/&quot;/"/g;
+    $HTML =~ s/^\s+|\s+$//g;
+    return $HTML;
+}
+
+sub _ScriptJSON {
+    my ($JSON) = @_;
+    $JSON //= '';
+    $JSON =~ s/</\\u003c/g;
+    return $JSON;
+}
+
+sub _EscapeAttr {
+    my ($Value) = @_;
+    $Value //= '';
+    $Value =~ s/&/&amp;/g;
+    $Value =~ s/</&lt;/g;
+    $Value =~ s/>/&gt;/g;
+    $Value =~ s/"/&quot;/g;
+    return $Value;
 }
 
 1;

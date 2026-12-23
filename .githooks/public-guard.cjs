@@ -46,14 +46,15 @@ function scanTree(tree) {
   }
 }
 
-function scanPush(input) {
+function scanPush(input, remote) {
+  const destination = remote && /^[\w.-]+$/.test(remote) ? remote : 'origin';
   for (const line of input.trim().split(/\r?\n/).filter(Boolean)) {
     const [, tip, target, base] = line.split(' ');
     if (/^0+$/.test(tip)) continue;
     if (!target.startsWith('refs/heads/')) throw new Error('Only branch pushes are supported');
     check(target);
     const revList = /^0+$/.test(base)
-      ? ['rev-list', tip, '--not', '--remotes']
+      ? ['rev-list', tip, '--not', `--remotes=${destination}`]
       : ['rev-list', `${base}..${tip}`];
     for (const commit of git(...revList).split('\n').filter(Boolean)) {
       check(git('show', '-s', '--format=%an %ae %cn %ce %B', commit));
@@ -65,7 +66,7 @@ function scanPush(input) {
 const mode = process.argv[2];
 try {
   if (mode === 'commit') scanTree(git('write-tree').trim());
-  else if (mode === 'push') scanPush(readFileSync(0, 'utf8'));
+  else if (mode === 'push') scanPush(readFileSync(0, 'utf8'), process.argv[3]);
   else throw new Error('Expected commit or push');
 } catch {
   console.error('Public guard: check for private material, credentials, binary files or unavailable checks.');

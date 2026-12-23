@@ -35,34 +35,32 @@ sub _RunAgent {
         my $Draft = eval { $JSONObject->Decode( Data => $ParamObject->GetParam( Param => 'DraftJSON' ) || '{}' ) };
         $Draft = {} if ref $Draft ne 'HASH';
         my $Ok = eval {
+            $Client->PutSettings(
+                Target   => $Param{Target},
+                Settings => {
+                    target            => $Param{Target},
+                    active            => $Draft->{active} ? \1 : \0,
+                    floor             => $Draft->{floor} // 0.75,
+                    triggers          => $Draft->{triggers} || [],
+                    extra_information => $Draft->{extra_information} // '',
+                    provider          => $Draft->{provider} // '',
+                    model_id          => $Draft->{model_id} // '',
+                },
+            );
+            for my $Option ( @{ $Draft->{options} || [] } ) {
+                next if ref $Option ne 'HASH';
+                $Client->EditOption(
+                    Target      => $Param{Target},
+                    ExternalID  => $Option->{external_id} || '',
+                    Description => $Option->{description} // '',
+                    Enabled     => $Option->{enabled} ? 1 : 0,
+                );
+            }
             if ( $Self->{Subaction} eq 'sync' ) {
                 $Client->Sync( Target => $Param{Target} );
             }
             elsif ( $Self->{Subaction} eq 'publish' ) {
                 $Client->Publish( Target => $Param{Target} );
-            }
-            else {
-                $Client->PutSettings(
-                    Target   => $Param{Target},
-                    Settings => {
-                        target            => $Param{Target},
-                        active            => $Draft->{active} ? \1 : \0,
-                        floor             => $Draft->{floor} // 0.75,
-                        triggers          => $Draft->{triggers} || [],
-                        extra_information => $Draft->{extra_information} // '',
-                        provider          => $Draft->{provider} // '',
-                        model_id          => $Draft->{model_id} // '',
-                    },
-                );
-                for my $Option ( @{ $Draft->{options} || [] } ) {
-                    next if ref $Option ne 'HASH';
-                    $Client->EditOption(
-                        Target      => $Param{Target},
-                        ExternalID  => $Option->{external_id} || '',
-                        Description => $Option->{description} // '',
-                        Enabled     => $Option->{enabled} ? 1 : 0,
-                    );
-                }
             }
             1;
         };
@@ -110,6 +108,7 @@ sub _RunAgent {
     $Output .= qq{<link rel="stylesheet" href="$WebPath"skins/Agent/default/css/otai-ce-tokens.css>};
     $Output .= qq{<script type="module" src="$WebPath"js/otai-lit-ticketsystem.js"></script>};
     $Output .= qq{<script src="$WebPath"js/Core.Agent.OTAIAdmin.js"></script>};
+    $Payload =~ s/</\\u003c/g;
     $Output .= qq{<script type="application/json" id="OTAIAgentEditorData">$Payload</script>};
     $Output .= q{<otai-ts-agent-editor></otai-ts-agent-editor>};
     $Output .= qq{<form id="OTAIAgentEditorForm" method="post" action="index.pl">};

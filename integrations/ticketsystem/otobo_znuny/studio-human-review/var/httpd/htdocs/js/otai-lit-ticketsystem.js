@@ -3073,7 +3073,7 @@ var ei=Object.defineProperty;var ti=Object.getOwnPropertyDescriptor;var xr=o=>{t
     :host {
       display: block;
     }
-  `,s([A()],fe.prototype,"label",2),s([A()],fe.prototype,"value",2),s([A({reflect:!0})],fe.prototype,"name",2),fe=s([ae(Q.descriptionField)],fe);var zt,Ut,Vt,Bt,te,Qo,Jo,Ht,Xo,F=class extends H{constructor(){super(...arguments);N(this,te);this.attribute="";this.label="";this.current="";this.predicted="";this.percent="";this.canAccept=!1;this.options=[];this.selectedId="";N(this,zt,()=>{R(this,te,Ht).call(this,"accept",R(this,te,Qo).call(this))});N(this,Ut,()=>{R(this,te,Ht).call(this,"choose",R(this,te,Jo).call(this))});N(this,Vt,()=>{R(this,te,Ht).call(this,"keep",this.selectedId)});N(this,Bt,e=>{let r=e.currentTarget;!(r instanceof HTMLElement)||!("value"in r)||typeof r.value=="string"&&(this.selectedId=r.value)})}render(){return T`
+  `,s([A()],fe.prototype,"label",2),s([A()],fe.prototype,"value",2),s([A({reflect:!0})],fe.prototype,"name",2),fe=s([ae(Q.descriptionField)],fe);var zt,Ut,Vt,Bt,te,Qo,Jo,Ht,Xo,F=class extends H{constructor(){super(...arguments);N(this,te);this.attribute="";this.label="";this.current="";this.predicted="";this.percent="";this.canAccept=!1;this.options=[];this.selectedId="";N(this,zt,()=>{let e=R(this,te,Qo).call(this);e!==""&&R(this,te,Ht).call(this,"accept",e)});N(this,Ut,()=>{R(this,te,Ht).call(this,"choose",R(this,te,Jo).call(this))});N(this,Vt,()=>{R(this,te,Ht).call(this,"keep",this.selectedId)});N(this,Bt,e=>{let r=e.currentTarget;!(r instanceof HTMLElement)||!("value"in r)||typeof r.value=="string"&&(this.selectedId=r.value)})}render(){return T`
       <otai-section-card title=${this.label}>
         <p>Current value: ${this.current}</p>
         ${this.predicted===""?E:T`<p>
@@ -3093,7 +3093,7 @@ var ei=Object.defineProperty;var ti=Object.getOwnPropertyDescriptor;var xr=o=>{t
           <otai-button variant="ghost" @click=${U(this,Vt)}>Keep</otai-button>
         </div>
       </otai-section-card>
-    `}};zt=new WeakMap,Ut=new WeakMap,Vt=new WeakMap,Bt=new WeakMap,te=new WeakSet,Qo=function(){let e=this.options.find(r=>r.label===this.predicted);return e===void 0?"":e.id},Jo=function(){let e=this.shadowRoot?.querySelector("otai-select-field");return e!=null&&"value"in e&&typeof e.value=="string"?e.value:this.selectedId},Ht=function(e,r){this.dispatchEvent(new CustomEvent("otai-ts-review",{bubbles:!0,composed:!0,detail:{attribute:this.attribute,decision:e,valueId:r}}))},Xo=function(){return this.options.map(e=>({value:e.id,label:e.label}))},F.styles=re`
+    `}};zt=new WeakMap,Ut=new WeakMap,Vt=new WeakMap,Bt=new WeakMap,te=new WeakSet,Qo=function(){let e=this.predicted.trim().toLowerCase();if(e==="")return"";let r=this.options.find(i=>i.label.trim().toLowerCase()===e);return r===void 0?"":r.id},Jo=function(){let e=this.shadowRoot?.querySelector("otai-select-field");return e!=null&&"value"in e&&typeof e.value=="string"?e.value:this.selectedId},Ht=function(e,r){this.dispatchEvent(new CustomEvent("otai-ts-review",{bubbles:!0,composed:!0,detail:{attribute:this.attribute,decision:e,valueId:r}}))},Xo=function(){return this.options.map(e=>({value:e.id,label:e.label}))},F.styles=re`
     :host {
       display: block;
     }

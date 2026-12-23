@@ -32,9 +32,20 @@ my $Review = slurp("$Root/studio-human-review/Kernel/Modules/AgentTicketOTAIHuma
 like( $Review, qr/TicketQueueSet/, 'review can set the queue' );
 like( $Review, qr/move_into/, 'review checks destination permission' );
 like( $Review, qr/canAccept/, 'review hides Accept when the destination is refused' );
+like( $Review, qr/_UnmarkReviewed/, 'reset reopens the reviewed attribute' );
+like( $Review, qr/\\u003c/, 'review card escapes JSON for a script tag' );
+
+my $Dashboard = slurp("$Root/studio-human-review/Kernel/Output/HTML/Dashboard/OTAIHumanReview.pm");
+like( $Dashboard, qr/FieldName\('HumanReviewDetails'\)/, 'dashboard search uses the configured field prefix' );
+
+my $Mark = slurp("$Root/studio-human-review/Kernel/Modules/AgentTicketOTAIHumanReview.pm");
+like( $Mark, qr/%s %s reviewed/, 'reviewed lines drop the comparison marker' );
 
 my $Sidebar = slurp("$Root/studio-classification-display/Kernel/Output/HTML/OTAIClassification/Sidebar.pm");
 like( $Sidebar, qr/key\s*=>\s*\$Attribute->\{key\}/, 'classification card sends the attribute key' );
+like( $Sidebar, qr/_WidgetFields/, 'classification card keeps native ticket information fields' );
+like( $Sidebar, qr/Customer ID/, 'classification card keeps the customer id' );
+like( $Sidebar, qr/\\u003c/, 'classification card escapes JSON for a script tag' );
 
 my $DescriptionField = slurp("$Root/studio-admin-configuration/Kernel/Output/HTML/FilterElementPost/OTAIDescriptionField.pm");
 like( $DescriptionField, qr/otai-ts-description-field name="OTAIDescription"/, 'description field posts as OTAIDescription' );
@@ -61,6 +72,14 @@ my $Admin = slurp("$Root/studio-admin-configuration/Kernel/Modules/AdminOTAI.pm"
 like( $Admin, qr/AdminOTAIQueueAgent/, 'AI section opens the Queue tile' );
 like( $Admin, qr/AdminOTAIPriorityAgent/, 'AI section opens the Priority tile' );
 unlike( $Admin, qr/all-agents/, 'AI section has no combined tile' );
+like( $Admin, qr/\\u003c/, 'admin tiles escape JSON for a script tag' );
+
+my $Editor = slurp("$Root/studio-admin-configuration/Kernel/Modules/AdminOTAIPriorityAgent.pm");
+like( $Editor, qr/PutSettings.+\$Client->Sync/s, 'sync and publish save the editor draft first' );
+like( $Editor, qr/\\u003c/, 'agent editor escapes JSON for a script tag' );
+
+my $Guard = slurp( File::Spec->catfile( $Bin, '..', '..', '..', '..', '..', '.githooks', 'public-guard.cjs' ) );
+like( $Guard, qr/--remotes=\$\{destination\}/, 'new branch scan uses the destination remote' );
 
 for my $Name (
     'studio-classification-display',
