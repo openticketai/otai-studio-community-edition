@@ -9,4 +9,8 @@ license = "Apache-2.0"
 requires-python = ">=3.14"
 dependencies = [
     "otai-classification", "otai-llm-catalog", "otai-prompts", "otai-ts-connector", "pydantic>=2.12,<3",
+    "fastapi>=0.115", "uvicorn>=0.32",
 ]
+
+[tool.setuptools.packages.find]
+where = ["src"]
