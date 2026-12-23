@@ -35,7 +35,10 @@ like( $Review, qr/canAccept/, 'review hides Accept when the destination is refus
 like( $Review, qr/_UnmarkReviewed/, 'reset reopens the reviewed attribute' );
 like( $Review, qr/_SaveDetails.+_UnmarkReviewed.+pop \@\{\$Actions\}.+_SaveActions/s, 'reset reopens the review line before dropping the action' );
 like( $Review, qr/!\@Attributes && !\@\{\$Actions\}/, 'finished review stays open while a reset remains' );
-unlike( $Review, qr/AgentTicketZoom/, 'apply returns to the review screen' );
+like( $Review, qr/Return.*Zoom/s, 'zoom accept reads the Return parameter' );
+like( $Review, qr/Action=AgentTicketZoom/, 'zoom accept returns to the ticket view' );
+like( $Review, qr/previous_id/, 'review stores the previous destination id' );
+like( $Review, qr/exists \$List\{\$ID\}/, 'reset still clears an action whose previous destination is gone' );
 like( $Review, qr/\\u003c/, 'review card escapes JSON for a script tag' );
 
 my $Dashboard = slurp("$Root/studio-human-review/Kernel/Output/HTML/Dashboard/OTAIHumanReview.pm");

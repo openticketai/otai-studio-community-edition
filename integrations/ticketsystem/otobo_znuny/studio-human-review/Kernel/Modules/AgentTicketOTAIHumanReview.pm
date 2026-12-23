@@ -71,6 +71,12 @@ sub Run {
             ValueID     => $ParamObject->GetParam( Param => 'ValueID' ) || '',
         );
         if ($Applied) {
+            my $Return = $ParamObject->GetParam( Param => 'Return' ) || '';
+            if ( $Return eq 'Zoom' ) {
+                return $LayoutObject->Redirect(
+                    OP => "Action=AgentTicketZoom;TicketID=$Self->{TicketID}",
+                );
+            }
             return $LayoutObject->Redirect(
                 OP => "Action=$Self->{Action};TicketID=$Self->{TicketID}",
             );
@@ -193,10 +199,11 @@ sub _ApplyDecision {
     return 0 if $Decision !~ /^(?:accept|keep|choose)\z/;
     return 0 if !grep { $_ eq $Attribute } @{ $Param{Needed} };
 
-    my $Fact    = $Param{Facts}{$Attribute} || {};
-    my $Current = _CurrentLabel( Name => $Attribute, Ticket => $Param{Ticket} );
-    my %List    = _OptionList( %Param, Name => $Attribute );
-    my $Human   = $Current;
+    my $Fact       = $Param{Facts}{$Attribute} || {};
+    my $Current    = _CurrentLabel( Name => $Attribute, Ticket => $Param{Ticket} );
+    my $PreviousID = _CurrentID( Name => $Attribute, Ticket => $Param{Ticket} );
+    my %List       = _OptionList( %Param, Name => $Attribute );
+    my $Human      = $Current;
 
     if ( $Decision eq 'accept' ) {
         $Human = $Fact->{label} || '';
@@ -211,7 +218,14 @@ sub _ApplyDecision {
         return 0 if !_SetStandardByID( %Param, Name => $Attribute, ID => $ID );
     }
 
-    return 0 if !_AppendAction( %Param, Name => $Attribute, Human => $Human, Fact => $Fact, Previous => $Current );
+    return 0 if !_AppendAction(
+        %Param,
+        Name       => $Attribute,
+        Human      => $Human,
+        Fact       => $Fact,
+        Previous   => $Current,
+        PreviousID => $PreviousID,
+    );
     return _DropNeeded(%Param);
 }
 
@@ -224,8 +238,14 @@ sub _ResetDecisions {
     return 0 if $Name !~ /^(?:queue|priority)\z/;
     my $Previous = $Last->{previous_value} || '';
     my %List     = _OptionList( %Param, Name => $Name );
-    my $ID       = _IdForLabel( List => \%List, Label => $Previous );
-    return 0 if !$ID || !_SetStandardByID( %Param, Name => $Name, ID => $ID );
+    my $ID       = $Last->{previous_id} || '';
+    $ID = '' if $ID ne '' && !exists $List{$ID};
+    if ( $ID eq '' ) {
+        $ID = _IdForLabel( List => \%List, Label => $Previous ) || '';
+    }
+    if ( $ID ne '' ) {
+        return 0 if !_SetStandardByID( %Param, Name => $Name, ID => $ID );
+    }
     my $Details = $Param{Ticket}{ 'DynamicField_' . $Param{ReviewField}{Details} } || '';
     return 0 if !_SaveDetails(
         TicketID    => $Param{TicketID},
@@ -310,6 +330,7 @@ sub _AppendAction {
     my $Actions = _LoadActions( Ticket => $Param{Ticket}, ActionsField => $Param{ReviewField}{Actions} );
     push @{$Actions}, {
         attribute_name       => $Param{Name},
+        previous_id          => $Param{PreviousID} // '',
         previous_value       => $Param{Previous} // '',
         ai_suggested_value   => $Param{Fact}{label} // '',
         ai_confidence        => $Param{Fact}{confidence} // 0,
@@ -417,6 +438,13 @@ sub _CurrentLabel {
     my (%Param) = @_;
     return $Param{Ticket}{Queue}    || '' if $Param{Name} eq 'queue';
     return $Param{Ticket}{Priority} || '' if $Param{Name} eq 'priority';
+    return '';
+}
+
+sub _CurrentID {
+    my (%Param) = @_;
+    return $Param{Ticket}{QueueID}    || '' if $Param{Name} eq 'queue';
+    return $Param{Ticket}{PriorityID} || '' if $Param{Name} eq 'priority';
     return '';
 }
 
