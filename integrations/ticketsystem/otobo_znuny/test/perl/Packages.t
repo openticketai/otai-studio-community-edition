@@ -33,10 +33,17 @@ like( $Review, qr/TicketQueueSet/, 'review can set the queue' );
 like( $Review, qr/move_into/, 'review checks destination permission' );
 like( $Review, qr/canAccept/, 'review hides Accept when the destination is refused' );
 like( $Review, qr/_UnmarkReviewed/, 'reset reopens the reviewed attribute' );
+like( $Review, qr/_SaveDetails.+_UnmarkReviewed.+pop \@\{\$Actions\}.+_SaveActions/s, 'reset reopens the review line before dropping the action' );
+like( $Review, qr/!\@Attributes && !\@\{\$Actions\}/, 'finished review stays open while a reset remains' );
+unlike( $Review, qr/AgentTicketZoom/, 'apply returns to the review screen' );
 like( $Review, qr/\\u003c/, 'review card escapes JSON for a script tag' );
 
 my $Dashboard = slurp("$Root/studio-human-review/Kernel/Output/HTML/Dashboard/OTAIHumanReview.pm");
 like( $Dashboard, qr/FieldName\('HumanReviewDetails'\)/, 'dashboard search uses the configured field prefix' );
+like( $Dashboard, qr/_Like=\*<\*;/, 'dashboard search matches a pending review marker anywhere in the field' );
+
+my $Menu = slurp("$Root/studio-human-review/Kernel/Output/HTML/TicketMenu/OTAIHumanReview.pm");
+like( $Menu, qr/HumanReviewActions/, 'ticket menu stays available while a review action can be reset' );
 
 my $Mark = slurp("$Root/studio-human-review/Kernel/Modules/AgentTicketOTAIHumanReview.pm");
 like( $Mark, qr/%s %s reviewed/, 'reviewed lines drop the comparison marker' );

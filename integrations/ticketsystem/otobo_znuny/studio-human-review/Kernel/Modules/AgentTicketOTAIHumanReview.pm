@@ -72,7 +72,7 @@ sub Run {
         );
         if ($Applied) {
             return $LayoutObject->Redirect(
-                OP => "Action=AgentTicketZoom;TicketID=$Self->{TicketID}",
+                OP => "Action=$Self->{Action};TicketID=$Self->{TicketID}",
             );
         }
         return $LayoutObject->ErrorScreen(
@@ -98,7 +98,8 @@ sub Run {
         );
     }
 
-    if ( !@Attributes ) {
+    my $Actions = _LoadActions( Ticket => \%Ticket, ActionsField => $ReviewField{Actions} );
+    if ( !@Attributes && !@{$Actions} ) {
         return $LayoutObject->ErrorScreen(
             Message => Translatable('This ticket no longer needs human review.'),
         );
@@ -225,19 +226,19 @@ sub _ResetDecisions {
     my %List     = _OptionList( %Param, Name => $Name );
     my $ID       = _IdForLabel( List => \%List, Label => $Previous );
     return 0 if !$ID || !_SetStandardByID( %Param, Name => $Name, ID => $ID );
-    pop @{$Actions};
-    return 0 if !_SaveActions(
-        TicketID     => $Param{TicketID},
-        UserID       => $Param{UserID},
-        ActionsField => $Param{ReviewField}{Actions},
-        Actions      => $Actions,
-    );
     my $Details = $Param{Ticket}{ 'DynamicField_' . $Param{ReviewField}{Details} } || '';
-    return _SaveDetails(
+    return 0 if !_SaveDetails(
         TicketID    => $Param{TicketID},
         UserID      => $Param{UserID},
         ReviewField => $Param{ReviewField},
         Details     => _UnmarkReviewed( $Details, $Name ),
+    );
+    pop @{$Actions};
+    return _SaveActions(
+        TicketID     => $Param{TicketID},
+        UserID       => $Param{UserID},
+        ActionsField => $Param{ReviewField}{Actions},
+        Actions      => $Actions,
     );
 }
 

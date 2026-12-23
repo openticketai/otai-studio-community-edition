@@ -1,5 +1,6 @@
 # --
-# Show the Human Review ticket action while a review line remains.
+# Show the Human Review ticket action while a review line or a resettable
+# review action remains.
 # --
 package Kernel::Output::HTML::TicketMenu::OTAIHumanReview;
 
@@ -13,20 +14,30 @@ sub Run {
 
     return if !$Param{Ticket} || !$Param{Ticket}->{TicketID};
 
-    my $Field = 'DynamicField_'
-        . $Kernel::OM->Get('Kernel::System::OTAIMetadata::Name')->FieldName('HumanReviewDetails');
+    my $Names = $Kernel::OM->Get('Kernel::System::OTAIMetadata::Name');
+    my $DetailsField = 'DynamicField_' . $Names->FieldName('HumanReviewDetails');
+    my $ActionsField = 'DynamicField_' . $Names->FieldName('HumanReviewActions');
 
-    my $Details = $Param{Ticket}->{$Field};
-    if ( !defined $Details ) {
+    my $Details = $Param{Ticket}->{$DetailsField};
+    my $Actions = $Param{Ticket}->{$ActionsField};
+    if ( !defined $Details || !defined $Actions ) {
         my %Ticket = $Kernel::OM->Get('Kernel::System::Ticket')->TicketGet(
             TicketID      => $Param{Ticket}->{TicketID},
             UserID        => $Self->{UserID},
             DynamicFields => 1,
         );
-        $Details = $Ticket{$Field};
+        $Details = $Ticket{$DetailsField} if !defined $Details;
+        $Actions = $Ticket{$ActionsField} if !defined $Actions;
     }
 
-    return if !defined $Details || $Details !~ /^[^:]+:\s+\S.*\s+\d+(?:\.\d+)?\s+<\s+\d+(?:\.\d+)?\s*$/m;
+    my $Pending = defined $Details
+        && $Details =~ /^[^:]+:\s+\S.*\s+\d+(?:\.\d+)?\s+<\s+\d+(?:\.\d+)?\s*$/m;
+    my $HasActions = 0;
+    if ( defined $Actions && $Actions ne '' ) {
+        my $Decoded = eval { $Kernel::OM->Get('Kernel::System::JSON')->Decode( Data => $Actions ) };
+        $HasActions = 1 if ref $Decoded eq 'ARRAY' && @{$Decoded};
+    }
+    return if !$Pending && !$HasActions;
 
     return $Self->SUPER::Run(%Param);
 }

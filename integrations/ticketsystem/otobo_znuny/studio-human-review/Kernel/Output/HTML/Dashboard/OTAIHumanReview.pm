@@ -18,7 +18,7 @@ sub new {
     if ($Field) {
         $Self->{Config} = { %{ $Self->{Config} } };
         $Self->{Config}{Attributes}
-            = 'StateType=open;StateType=new;DynamicField_' . $Field . '_Like=*<;';
+            = 'StateType=open;StateType=new;DynamicField_' . $Field . '_Like=*<*;';
     }
     return $Self;
 }
